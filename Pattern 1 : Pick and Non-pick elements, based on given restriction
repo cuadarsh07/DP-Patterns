@@ -1,3 +1,13 @@
+
+1. House Robber — LeetCode 198
+
+Simple Intuition
+You cannot rob two adjacent houses. Standing at any house ind, you have only two choices: pick the current house (nums[ind]) and jump to ind - 2 to skip the neighbor, or not pick it (0) and move to ind - 1 so the neighbor stays available. The answer at ind is simply the maximum of both choices.
+
+Why dp Size is n (Not n + 1): In top-down memoization, ind represents a 0-based array index (0 to n - 1), not a count of elements. Since ind == 0 and ind < 0 are handled by base cases before touching dp[ind], the maximum index stored is n - 1, so size n is always enough. You only need n + 1 when the state represents a count from 0 to n (commonly in bottom-up tabulation where dp[0] = 0 stores the empty-array case).
+
+OA Edge Cases: Always use long to avoid integer overflow on large constraints, and add if (n == 0) return 0; at the start of rob() to handle empty input safely.
+
 import java.util.*;
 
 public class Main {
@@ -45,3 +55,106 @@ public class Main {
         sc.close();
     }
 }
+
+
+
+
+
+2. with same pattern, but more complex, has circular array, and state also 2. by understanding problem deeply, we can understand tge states. why 2 required.
+
+# 1388. Pizza With 3n Slices
+
+## Intuition
+Picking a slice removes it **and** its two immediate neighbors (taken by Alice and Bob). Because of this, you can never pick two adjacent slices.
+
+This reduces the problem to a classic **House Robber II** variant:
+> Pick **exactly `n` non-adjacent elements** from a circular array of length `m = 3n` to maximize their sum.
+
+*(It can be proven that any valid set of `n` non-adjacent slices in a circle of `3n` slices can always be picked in some valid order.)*
+
+---
+
+## Handling the Circular Array
+Since index `0` and index `m - 1` are adjacent, we cannot pick both. Split the problem into two linear subproblems and take the maximum:
+1. **Case 1:** Exclude the last slice → solve on `slices[0 ... m - 2]`
+2. **Case 2:** Exclude the first slice → solve on `slices[1 ... m - 1]`
+
+---
+
+## DP State & Transitions
+Let `f(i, end, remaining)` be the maximum sum we can get starting from index `i` up to `end`, while still needing to pick `remaining` slices.
+
+At each index `i`, we have two choices:
+* **Pick `slices[i]`:** Add `slices[i]`, skip the next slice (`i + 2`), and decrement `remaining - 1`.
+* **Skip `slices[i]`:** Move to `i + 1` with `remaining` unchanged.
+
+
+### Base Cases
+* `remaining == 0` → Return `0` (we picked all `n` slices).
+* `i > end` → Return `-1e9` (ran out of slices before picking `n`, invalid path).
+
+### Why `dp[m][n + 1]`?
+* **`m` rows:** Valid indices are `0` to `m - 1`. Out-of-bounds indices (`i > end`) are caught by the base case before accessing `dp`.
+* **`n + 1` columns:** `remaining` ranges from `0` to `n` inclusive (`n = m / 3`), so we need `n + 1` slots to cache `dp[i][n]`.
+
+
+
+import java.util.*;
+
+public class Main {
+
+    public static int maxSizeSlices(int[] slices) {
+        int m = slices.length;
+        int n = m / 3;
+
+        // Case 1: Exclude last element
+        int[][] dp1 = new int[m][n + 1];
+        for (int[] row : dp1) Arrays.fill(row, -1);
+        int case1 = f(0, m - 2, n, slices, dp1);
+
+        // Case 2: Exclude first element
+        int[][] dp2 = new int[m][n + 1];
+        for (int[] row : dp2) Arrays.fill(row, -1);
+        int case2 = f(1, m - 1, n, slices, dp2);
+
+        return Math.max(case1, case2);
+    }
+
+    private static int f(int i, int end, int remaining, int[] slices, int[][] dp) {
+        if (remaining == 0) {
+            return 0;
+        }
+        if (i > end) {
+            return (int) -1e9;
+        }
+        if (dp[i][remaining] != -1) {
+            return dp[i][remaining];
+        }
+
+        int pick = slices[i] + f(i + 2, end, remaining - 1, slices, dp);
+        int notPick = f(i + 1, end, remaining, slices, dp);
+
+        return dp[i][remaining] = Math.max(pick, notPick);
+    }
+
+    public static void main(String[] args) {
+        Scanner scan = new Scanner(System.in);
+
+        // Read total number of slices (3n)
+        int m = Integer.parseInt(scan.nextLine().trim());
+        int[] slices = new int[m];
+
+        // Read each slice value (one per line or space-separated)
+        for (int i = 0; i < m; i++) {
+            slices[i] = scan.nextInt();
+        }
+
+        int result = maxSizeSlices(slices);
+        System.out.println(result);
+
+        scan.close();
+    }
+}
+
+
+
