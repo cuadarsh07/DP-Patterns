@@ -1,0 +1,125 @@
+Q. Night keeper problem, return maxium pints he earn...but storm day he must pick ie work,...and also cannot work consective W days....
+
+
+
+Now, how should you think about the logic?
+At every index, ask yourself two questions:
+- Can I pick? Yes, provided it doesn't create W consecutive picks.
+- Can I skip? Yes, provided there is no storm. Also, reset the consecutive count to 0.
+
+
+
+import java.util.*;
+
+public class Main {
+
+    static long f(int index, int count, int[][] matrix, int W) {
+
+        // Base case
+        if (index < 0) return 0;
+
+        long pick = -1;
+        long notPick = -1;
+
+        // Pick: Stay alert
+        if (count < W - 1) {
+
+            long next = f(index - 1, count + 1, matrix, W);
+
+            if (next != -1) {
+                pick = matrix[index][0] + next;
+            }
+        }
+
+        // Not Pick: Rest (only if there is no storm)
+        if (matrix[index][1] == 0) {
+
+            notPick = f(index - 1, 0, matrix, W);
+        }
+
+        return Math.max(pick, notPick);
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int N = sc.nextInt();
+        int W = sc.nextInt();
+
+        int[][] matrix = new int[N][2];
+
+        for (int i = 0; i < N; i++) {
+            matrix[i][0] = sc.nextInt();
+            matrix[i][1] = sc.nextInt();
+        }
+
+        System.out.println(f(N - 1, 0, matrix, W));
+    }
+}
+
+Memoization : .........................
+
+import java.util.*;
+
+public class Main {
+
+    static long f(int index, int count, int[][] matrix,
+                  int W, long[][] dp) {
+
+        // Base case
+        if (index < 0) return 0;
+
+        // Already calculated
+        if (dp[index][count] != -2) {
+            return dp[index][count];
+        }
+
+        long pick = -1;
+        long notPick = -1;
+
+        // Pick
+        if (count < W - 1) {
+
+            long next = f(index - 1, count + 1, matrix, W, dp);
+
+            if (next != -1) {
+                pick = matrix[index][0] + next;
+            }
+        }
+
+        // Not Pick
+        if (matrix[index][1] == 0) {
+
+            notPick = f(index - 1, 0, matrix, W, dp);
+        }
+
+        return dp[index][count] = Math.max(pick, notPick);
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int N = sc.nextInt();
+        int W = sc.nextInt();
+
+        int[][] matrix = new int[N][2];
+
+        for (int i = 0; i < N; i++) {
+            matrix[i][0] = sc.nextInt();
+            matrix[i][1] = sc.nextInt();
+        }
+
+        long[][] dp = new long[N][W];
+
+        for (long[] row : dp) {
+            Arrays.fill(row, -2);
+        }
+
+        System.out.println(f(N - 1, 0, matrix, W, dp));
+    }
+}
+
+
+
