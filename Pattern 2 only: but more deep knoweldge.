@@ -1,0 +1,51 @@
+Q. coin change. Leetcode 322. 
+
+coins arrry is there, and amunt/target giceb. we have to return the minimm no ,of coins needed to reach amount. 
+
+as u have observed one coins cna be taken muitple times......so in recusive manner code, when we take that element , no need to increamenet i . since it cxna be taken again...
+
+since any index can be taken any time, no need to have index as the changing paramter....currentsum here will be the changing pattenr.....
+
+
+now....suchh problems for loop approahc where we simply check eveey index case. using for loop. 
+
+
+Unlimited Reuse of Elements
+Pattern identification
+Look for these keywords in the question:
+- Infinite number of elements.
+- Unlimited supply.
+- Same element can be selected multiple times.
+- Repeated use of given choices is allowed.
+Approach 1: Modified Pick / Not Pick
+Until now, whenever we picked an element, we moved to the next index because each element could be used only once.
+// Element can be taken only once
+take = f(i + 1, ...);
+notTake = f(i + 1, ...);
+
+
+But when the same element can be taken multiple times, do not increment the index in the Take case.
+
+
+
+for loop approah: 
+
+Approach 2: Explore all choices using a for loop
+Until now, we generally maintained i as a changing parameter because we were processing elements index by index.
+
+But if every element can be reused unlimited times and all elements remain available at every state, we don't necessarily need to maintain the index.
+
+Instead of maintaining an index and performing Pick / Not Pick, simply explore every element using a for loop inside the recursive function.
+for (int coin : coins) {
+    int take = 1 + f(currentSum + coin);
+    mini = Math.min(mini, take);
+}
+
+
+No separate Not Take case is required.
+
+Changing parameter: currentSum only.
+
+DP required: 1D DP.
+
+3. General template to rememb
