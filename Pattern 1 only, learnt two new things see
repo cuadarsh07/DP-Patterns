@@ -1,0 +1,133 @@
+leetcode 714. Best Time to Buy and Sell Stock with Transaction Fee
+Pattern: Decision Making DP — Pick / Not Pick.
+
+Intuition: At every index, we have two choices: either pick the current price (buy/sell) or skip it. Explore both possibilities and return the maximum profit.
+Two new concepts I learned
+1. How to know whether we have already bought a stock?
+
+Introduce an additional state variable buy in the recursive function f(ind, buy).
+- buy = 1 → Not holding a stock, allowed to buy.
+- buy = 0 → Already holding a stock, allowed to sell.
+- Pick → Change the state.
+- Not Pick → Keep the state unchanged.
+Learning: Whenever an index alone is insufficient to make a decision, introduce an additional state variable to remember the required information.
+
+2. How to calculate profit when buying and selling happen in separate recursive calls?
+
+Instead of storing the buying price and calculating the difference later:
+- While buying → Subtract prices[ind].
+- While selling → Add prices[ind] - fee.
+Example: Buy at 1, sell at 8, fee = 2.
+Normal approach : 8 - 1 - 2 = 5
+Our approach    : -1 + 8 - 2 = 5
+
+
+Both give the same result.
+
+Learning: We can split a calculation across multiple recursive calls instead of performing everything together.
+Recurrence to remember
+if (buy == 1) {
+    pick = -prices[ind] + f(ind + 1, 0);
+    notPick = f(ind + 1, 1);
+} else {
+    pick = prices[ind] - fee + f(ind + 1, 1);
+    notPick = f(ind + 1, 0);
+}
+
+return Math.max(pick, notPick);
+
+
+Initial call: f(0, 1)
+Base case: ind == n, return 0.
+Memoization: dp[n][2] because two states are changing.
+
+Remember: Buy → Subtract, Sell → Add minus fee, Pick → Flip state, Not Pick → Same state.
+
+
+
+code :..................
+
+class Solution {
+    public int maxProfit(int[] prices, int fee) {
+        return f(0, 1, prices, fee);
+    }
+
+    private int f(int ind, int buy, int[] prices, int fee) {
+
+        // Base case
+        if (ind == prices.length) return 0;
+
+        int pick, notPick;
+
+        if (buy == 1) {
+
+            // Buy the stock
+            pick = -prices[ind] + f(ind + 1, 0, prices, fee);
+
+            // Don't buy
+            notPick = f(ind + 1, 1, prices, fee);
+
+        } else {
+
+            // Sell the stock
+            pick = prices[ind] - fee + f(ind + 1, 1, prices, fee);
+
+            // Don't sell
+            notPick = f(ind + 1, 0, prices, fee);
+        }
+
+        return Math.max(pick, notPick);
+    }
+}
+
+
+
+
+memoizatiion : 
+
+
+import java.util.Arrays;
+
+class Solution {
+    public int maxProfit(int[] prices, int fee) {
+        int n = prices.length;
+
+        int[][] dp = new int[n][2];
+
+        for (int[] row : dp) {
+            Arrays.fill(row, -1);
+        }
+
+        return f(0, 1, prices, fee, dp);
+    }
+
+    private int f(int ind, int buy, int[] prices, int fee, int[][] dp) {
+
+        // Base case
+        if (ind == prices.length) return 0;
+
+        // Check already calculated result
+        if (dp[ind][buy] != -1) return dp[ind][buy];
+
+        int pick, notPick;
+
+        if (buy == 1) {
+
+            // Buy
+            pick = -prices[ind] + f(ind + 1, 0, prices, fee, dp);
+
+            // Don't buy
+            notPick = f(ind + 1, 1, prices, fee, dp);
+
+        } else {
+
+            // Sell
+            pick = prices[ind] - fee + f(ind + 1, 1, prices, fee, dp);
+
+            // Don't sell
+            notPick = f(ind + 1, 0, prices, fee, dp);
+        }
+
+        return dp[ind][buy] = Math.max(pick, notPick);
+    }
+}
