@@ -1,0 +1,99 @@
+Identification keywords
+- Given n, target, amount or destination.
+- Given allowed steps, jumps, moves or operations.
+- Count distinct ways, minimize cost or maximize reward.
+- Same intermediate state can be reached through different paths.
+
+Thinking process — Question to code
+1. Identify starting position and target.
+2. Define f(i) — what answer do I need from the current position?
+3. Identify successful and invalid base cases.
+4. Identify all allowed moves from the current position.
+5. Make recursive calls for every valid choice.
+6. Combine results using sum, min or max.
+7. Identify changing parameters and create DP accordingly.
+
+
+
+
+1. Pattern identification
+Whenever the question gives:
+- A target n, amount or destination.
+- A starting position, usually 0.
+- Certain allowed steps, jumps, moves or operations.
+- Asks for the number of ways, minimum cost, maximum reward or minimum operations to reach the target.
+Think of Target-Based DP / Multiple Choices DP.
+
+Unlike Pick / Not Pick, here we don't decide whether to include or exclude an element. Instead, we decide which move to make from the current position.
+
+
+Q1 . Climbing Stairs....
+
+
+     You are climbing a staircase. It takes n steps to reach the top.
+
+     Each time you can either climb 1 or 2 steps. In how many distinct ways can you climb to the top?
+
+ 
+
+    Example 1:
+
+Input: n = 2
+Output: 2
+Explanation: There are two ways to climb to the top.
+1. 1 step + 1 step
+2. 2 steps
+Example 2:
+
+Input: n = 3
+Output: 3
+Explanation: There are three ways to climb to the top.
+1. 1 step + 1 step + 1 step
+2. 1 step + 2 steps
+3. 2 steps + 1 step
+
+
+
+
+2. Intuition — How to think
+Take Climbing Stairs as an example.
+n = 3;
+steps = {1, 2};
+
+
+I am standing at position 0 and want to reach position n.
+
+From every position, I can take either one step or two steps.
+
+I don't need to think about the entire journey. I just need to explore my current choices and let recursion solve the remaining journey.
+
+
+
+code:
+
+
+import java.util.Arrays;
+
+class Solution {
+    public int climbStairs(int n) {
+
+        int[] dp = new int[n + 1];
+        Arrays.fill(dp, -1);
+
+        return f(0, n, dp);
+    }
+
+    private int f(int i, int n, int[] dp) {
+
+        if (i == n) return 1;
+        if (i > n) return 0;
+
+        if (dp[i] != -1) return dp[i];
+
+        int one = f(i + 1, n, dp);
+        int two = f(i + 2, n, dp);
+
+        return dp[i] = one + two;
+    }
+}
+ 
