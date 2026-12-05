@@ -1,0 +1,61 @@
+Q. coin change 2.
+
+
+
+
+Pattern: Unlimited reuse with unique combinations
+Till now, we learned that whenever an element can be reused multiple times, we can potentially remove the index and explore all elements using a for loop.
+
+But unlimited reuse alone is not sufficient to remove the index.
+
+We must also check whether different arrangements of the same elements are considered different answers.
+Property	Combination Sum IV	Coin Change II
+Unlimited reuse	Yes	Yes
+Order matters	Yes	No
+[1,2] and [2,1]	Two ways	One way
+Index required in recursion	No	Yes, for our approach
+Loop starts from	0	ind
+Memoization	1D	2D
+
+Case 1: Unlimited reuse + order matters
+Remove the index and explore all elements.
+for (int i = 0; i < arr.length; i++) {
+
+    ways += f(currentSum + arr[i]);
+}
+
+
+Case 2: Unlimited reuse + order does not matter
+Maintain the index to avoid duplicate combinations.
+for (int i = ind; i < arr.length; i++) {
+
+    ways += f(i, currentSum + arr[i]);
+}
+
+
+Case 3: Unlimited reuse using Pick / Not Pick
+take = f(i, currentSum + arr[i]);
+
+notTake = f(i + 1, currentSum);
+
+return take + notTake;
+
+
+Golden rules to remember
+Repeated selection allowed
+Keep the same index after taking.
+
+
+
+Order matters
+Explore all elements from index 0.
+
+
+
+Order does not matter
+Maintain the index and never go backwards.
+
+
+
+Count total ways
+Return 1 on success and accumulate using ways += f(...).
